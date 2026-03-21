@@ -4,6 +4,7 @@ import plotly.express as px
 
 # Load Data
 df = pd.read_csv("processed_employee_data.csv")
+df.columns = df.columns.str.strip()
 
 # Sidebar Filters
 st.sidebar.header("Filters")
