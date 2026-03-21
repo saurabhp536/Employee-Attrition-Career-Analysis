@@ -4,7 +4,7 @@ import plotly.express as px
 
 # Load Data
 df = pd.read_csv("processed_employee_data.csv")
-
+df['Attrition'] = df['Attrition'].map({'Yes': 1, 'No': 0})
 # Clean column names
 df.columns = df.columns.str.strip()
 
