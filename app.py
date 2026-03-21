@@ -5,34 +5,23 @@ import plotly.express as px
 # Load Data
 df = pd.read_csv("processed_employee_data.csv")
 
-# Clean column names
+# Clean columns
 df.columns = df.columns.str.strip()
 
 # Fix data types
 df['YearsSinceLastPromotion'] = pd.to_numeric(df['YearsSinceLastPromotion'], errors='coerce')
 df['Attrition'] = df['Attrition'].astype(str).str.strip().str.lower().map({'yes': 1, 'no': 0})
 
-# Department column (dynamic)
-dept_col = None
-for col in df.columns:
-    if col.lower() == "department":
-        dept_col = col
-        break
-
-if dept_col is None:
-    st.error(f"No Department column found. Available columns: {list(df.columns)}")
-    st.stop()
-
 # Sidebar Filters
 st.sidebar.header("Filters")
 
 department_filter = st.sidebar.multiselect(
     "Select Department",
-    options=df[dept_col].unique(),
-    default=df[dept_col].unique()
+    options=df['Department'].unique(),
+    default=df['Department'].unique()
 )
 
-df = df[df[dept_col].isin(department_filter)]
+df = df[df['Department'].isin(department_filter)]
 
 # Navigation
 page = st.sidebar.radio("Navigation", [
@@ -61,7 +50,7 @@ elif page == "Department Analysis":
 
     fig = px.histogram(
         df,
-        x=dept_col,
+        x='Department',
         color='Attrition',
         barmode='group',
         title="Attrition by Department"
@@ -76,16 +65,14 @@ elif page == "Career Growth":
     fig1 = px.box(
         df,
         x='Attrition',
-        y='YearsSinceLastPromotion',
-        title="Promotion Gap vs Attrition"
+        y='YearsSinceLastPromotion'
     )
     st.plotly_chart(fig1)
 
     fig2 = px.box(
         df,
         x='Attrition',
-        y='CareerStagnationScore',
-        title="Stagnation Score vs Attrition"
+        y='CareerStagnationScore'
     )
     st.plotly_chart(fig2)
 
