@@ -5,13 +5,13 @@ import plotly.express as px
 # Load Data
 df = pd.read_csv("processed_employee_data.csv")
 
-# Clean columns
+# Clean column names
 df.columns = df.columns.str.strip()
 
-# Find department column dynamically
+# Correct detection
 dept_col = None
 for col in df.columns:
-    if "dept" in col.lower():
+    if col.lower() == "department":
         dept_col = col
         break
 
