@@ -2,25 +2,34 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 
+# Load Data
 df = pd.read_csv("processed_employee_data.csv")
 
-# Clean column names properly
-df.columns = df.columns.str.strip()  # remove spaces
-df.columns = df.columns.str.replace(" ", "")  # remove internal spaces (optional)
+# Clean columns
+df.columns = df.columns.str.strip()
 
-# Debug (optional – remove later)
-st.write("Columns:", df.columns)
+# Find department column dynamically
+dept_col = None
+for col in df.columns:
+    if "dept" in col.lower():
+        dept_col = col
+        break
+
+# Safety check
+if dept_col is None:
+    st.error(f"No Department column found. Available columns: {list(df.columns)}")
+    st.stop()
 
 # Sidebar Filters
 st.sidebar.header("Filters")
 
 department_filter = st.sidebar.multiselect(
     "Select Department",
-    options=df['Department'].unique(),
-    default=df['Department'].unique()
+    options=df[dept_col].unique(),
+    default=df[dept_col].unique()
 )
 
-df = df[df['Department'].isin(department_filter)]
+df = df[df[dept_col].isin(department_filter)]
 
 # Navigation
 page = st.sidebar.radio("Navigation", [
