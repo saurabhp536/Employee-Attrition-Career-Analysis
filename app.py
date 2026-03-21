@@ -46,12 +46,12 @@ if page == "Overview":
     col1, col2, col3 = st.columns(3)
 
     col1.metric("Total Employees", df.shape[0])
-    col2.metric("Attrition Rate (%)", round(df['attrition'].mean()*100,2))
+    col2.metric("Attrition Rate (%)", round(df['Attrition'].mean()*100,2))
     col3.metric("Avg Promotion Gap", round(df['yearssincelastpromotion'].mean(),2))
 
     st.subheader("Attrition Distribution")
 
-    fig = px.pie(df, names='attrition', title="Attrition Ratio")
+    fig = px.pie(df, names='Attrition', title="Attrition Ratio")
     st.plotly_chart(fig)
 
 # ------------------- Department -------------------
@@ -61,7 +61,7 @@ elif page == "Department Analysis":
     fig = px.histogram(
         df,
         x='Department',
-        color='attrition',
+        color='Attrition',
         barmode='group',
         title="Attrition by Department"
     )
@@ -74,7 +74,7 @@ elif page == "Career Growth":
 
     fig1 = px.box(
         df,
-        x='attrition',
+        x='Attrition',
         y='yearssincelastpromotion',
         title="Promotion Gap vs Attrition"
     )
@@ -82,7 +82,7 @@ elif page == "Career Growth":
 
     fig2 = px.box(
         df,
-        x='attrition',
+        x='Attrition',
         y='careerstagnationscore',
         title="Stagnation Score vs Attrition"
     )
