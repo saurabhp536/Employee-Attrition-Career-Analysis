@@ -4,18 +4,20 @@ import plotly.express as px
 
 # Load Data
 df = pd.read_csv("processed_employee_data.csv")
-df.columns = df.columns.str.strip()
+
+# Clean column names (IMPORTANT FIX)
+df.columns = df.columns.str.strip().str.lower()
 
 # Sidebar Filters
 st.sidebar.header("Filters")
 
 department_filter = st.sidebar.multiselect(
     "Select Department",
-    options=df['Department'].unique(),
-    default=df['Department'].unique()
+    options=df['department'].unique(),
+    default=df['department'].unique()
 )
 
-df = df[df['Department'].isin(department_filter)]
+df = df[df['department'].isin(department_filter)]
 
 # Navigation
 page = st.sidebar.radio("Navigation", [
@@ -32,21 +34,25 @@ if page == "Overview":
     col1, col2, col3 = st.columns(3)
 
     col1.metric("Total Employees", df.shape[0])
-    col2.metric("Attrition Rate (%)", round(df['Attrition'].mean()*100,2))
-    col3.metric("Avg Promotion Gap", round(df['YearsSinceLastPromotion'].mean(),2))
+    col2.metric("Attrition Rate (%)", round(df['attrition'].mean()*100,2))
+    col3.metric("Avg Promotion Gap", round(df['yearssincelastpromotion'].mean(),2))
 
     st.subheader("Attrition Distribution")
 
-    fig = px.pie(df, names='Attrition', title="Attrition Ratio")
+    fig = px.pie(df, names='attrition', title="Attrition Ratio")
     st.plotly_chart(fig)
 
 # ------------------- Department -------------------
 elif page == "Department Analysis":
     st.title("Department Analysis")
 
-    fig = px.histogram(df, x='Department', color='Attrition',
-                       barmode='group',
-                       title="Attrition by Department")
+    fig = px.histogram(
+        df,
+        x='department',
+        color='attrition',
+        barmode='group',
+        title="Attrition by Department"
+    )
 
     st.plotly_chart(fig)
 
@@ -54,19 +60,33 @@ elif page == "Department Analysis":
 elif page == "Career Growth":
     st.title("Career Growth Analysis")
 
-    fig1 = px.box(df, x='Attrition', y='YearsSinceLastPromotion',
-                  title="Promotion Gap vs Attrition")
+    fig1 = px.box(
+        df,
+        x='attrition',
+        y='yearssincelastpromotion',
+        title="Promotion Gap vs Attrition"
+    )
     st.plotly_chart(fig1)
 
-    fig2 = px.box(df, x='Attrition', y='CareerStagnationScore',
-                  title="Stagnation Score vs Attrition")
+    fig2 = px.box(
+        df,
+        x='attrition',
+        y='careerstagnationscore',
+        title="Stagnation Score vs Attrition"
+    )
     st.plotly_chart(fig2)
 
 # ------------------- High Risk -------------------
 elif page == "High Risk Employees":
     st.title("High Risk Employees")
 
-    high_risk = df[df['CareerStagnationScore'] > df['CareerStagnationScore'].quantile(0.75)]
+    high_risk = df[
+        df['careerstagnationscore'] >
+        df['careerstagnationscore'].quantile(0.75)
+    ]
 
     st.write("Employees with High Stagnation Risk")
-    st.dataframe(high_risk[['Age','Department','JobRole','CareerStagnationScore']])
+
+    st.dataframe(
+        high_risk[['age','department','jobrole','careerstagnationscore']]
+    )
