@@ -3,7 +3,7 @@ import pandas as pd
 import plotly.express as px
 
 # Load Data
-df = pd.read_csv("E:\\career_progression_analysis\\notebooks\\processed_employee_data.csv")
+df = pd.read_csv("processed_employee_data.csv")
 
 # Sidebar Filters
 st.sidebar.header("Filters")
