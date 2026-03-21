@@ -10,7 +10,7 @@ df.columns = df.columns.str.strip()
 
 # Fix data types
 df['YearsSinceLastPromotion'] = pd.to_numeric(df['YearsSinceLastPromotion'], errors='coerce')
-df['Attrition'] = df['Attrition'].map({'Yes': 1, 'No': 0})
+df['Attrition'] = df['Attrition'].astype(str).str.strip().str.lower().map({'yes': 1, 'no': 0})
 
 # Department column (dynamic)
 dept_col = None
