@@ -4,20 +4,21 @@ import plotly.express as px
 
 # Load Data
 df = pd.read_csv("processed_employee_data.csv")
-# Fix data types
-df['YearsSinceLastPromotion'] = pd.to_numeric(df['YearsSinceLastPromotion'], errors='coerce')
-df['Attrition'] = df['Attrition'].map({'Yes': 1, 'No': 0})
+
 # Clean column names
 df.columns = df.columns.str.strip()
 
-# Correct detection
+# Fix data types
+df['YearsSinceLastPromotion'] = pd.to_numeric(df['YearsSinceLastPromotion'], errors='coerce')
+df['Attrition'] = df['Attrition'].map({'Yes': 1, 'No': 0})
+
+# Department column (dynamic)
 dept_col = None
 for col in df.columns:
     if col.lower() == "department":
         dept_col = col
         break
 
-# Safety check
 if dept_col is None:
     st.error(f"No Department column found. Available columns: {list(df.columns)}")
     st.stop()
@@ -50,7 +51,6 @@ if page == "Overview":
     col1.metric("Total Employees", df.shape[0])
     col2.metric("Attrition Rate (%)", round(df['Attrition'].mean()*100,2))
     col3.metric("Avg Promotion Gap", round(df['YearsSinceLastPromotion'].mean(),2))
-    st.subheader("Attrition Distribution")
 
     fig = px.pie(df, names='Attrition', title="Attrition Ratio")
     st.plotly_chart(fig)
@@ -61,7 +61,7 @@ elif page == "Department Analysis":
 
     fig = px.histogram(
         df,
-        x='Department',
+        x=dept_col,
         color='Attrition',
         barmode='group',
         title="Attrition by Department"
@@ -76,7 +76,7 @@ elif page == "Career Growth":
     fig1 = px.box(
         df,
         x='Attrition',
-        y='yearssincelastpromotion',
+        y='YearsSinceLastPromotion',
         title="Promotion Gap vs Attrition"
     )
     st.plotly_chart(fig1)
@@ -84,7 +84,7 @@ elif page == "Career Growth":
     fig2 = px.box(
         df,
         x='Attrition',
-        y='careerstagnationscore',
+        y='CareerStagnationScore',
         title="Stagnation Score vs Attrition"
     )
     st.plotly_chart(fig2)
@@ -94,12 +94,10 @@ elif page == "High Risk Employees":
     st.title("High Risk Employees")
 
     high_risk = df[
-        df['careerstagnationscore'] >
-        df['careerstagnationscore'].quantile(0.75)
+        df['CareerStagnationScore'] >
+        df['CareerStagnationScore'].quantile(0.75)
     ]
 
-    st.write("Employees with High Stagnation Risk")
-
     st.dataframe(
-        high_risk[['age','department','jobrole','careerstagnationscore']]
+        high_risk[['Age','Department','JobRole','CareerStagnationScore']]
     )
