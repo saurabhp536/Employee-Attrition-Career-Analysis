@@ -5,6 +5,7 @@ import plotly.express as px
 # Load Data
 df = pd.read_csv("processed_employee_data.csv")
 df['Attrition'] = df['Attrition'].map({'Yes': 1, 'No': 0})
+df['YearsSinceLastPromotion'] = pd.to_numeric(df['YearsSinceLastPromotion'], errors='coerce')
 # Clean column names
 df.columns = df.columns.str.strip()
 
