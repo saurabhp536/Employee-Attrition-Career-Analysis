@@ -2,11 +2,14 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 
-# Load Data
 df = pd.read_csv("processed_employee_data.csv")
 
-# Clean column names (IMPORTANT FIX)
-df.columns = df.columns.str.strip().str.lower()
+# Clean column names properly
+df.columns = df.columns.str.strip()  # remove spaces
+df.columns = df.columns.str.replace(" ", "")  # remove internal spaces (optional)
+
+# Debug (optional – remove later)
+st.write("Columns:", df.columns)
 
 # Sidebar Filters
 st.sidebar.header("Filters")
