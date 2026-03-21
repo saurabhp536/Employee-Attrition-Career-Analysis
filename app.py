@@ -20,7 +20,7 @@ department_filter = st.sidebar.multiselect(
     default=df['Department'].unique()
 )
 
-df = df[df['department'].isin(department_filter)]
+df = df[df['Department'].isin(department_filter)]
 
 # Navigation
 page = st.sidebar.radio("Navigation", [
@@ -51,7 +51,7 @@ elif page == "Department Analysis":
 
     fig = px.histogram(
         df,
-        x='department',
+        x='Department',
         color='attrition',
         barmode='group',
         title="Attrition by Department"
