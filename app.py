@@ -47,8 +47,7 @@ if page == "Overview":
 
     col1.metric("Total Employees", df.shape[0])
     col2.metric("Attrition Rate (%)", round(df['Attrition'].mean()*100,2))
-    col3.metric("Avg Promotion Gap", round(df['yearssincelastpromotion'].mean(),2))
-
+    col3.metric("Avg Promotion Gap", round(df['YearsSinceLastPromotion'].mean(),2))
     st.subheader("Attrition Distribution")
 
     fig = px.pie(df, names='Attrition', title="Attrition Ratio")
