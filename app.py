@@ -16,8 +16,8 @@ st.sidebar.header("Filters")
 
 department_filter = st.sidebar.multiselect(
     "Select Department",
-    options=df['department'].unique(),
-    default=df['department'].unique()
+    options=df['Department'].unique(),
+    default=df['Department'].unique()
 )
 
 df = df[df['department'].isin(department_filter)]
