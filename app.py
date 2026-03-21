@@ -2,16 +2,23 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 
-# Load Data
 df = pd.read_csv("processed_employee_data.csv")
 
-# Clean columns
 df.columns = df.columns.str.strip()
 
-# Fix data types
-df['YearsSinceLastPromotion'] = pd.to_numeric(df['YearsSinceLastPromotion'], errors='coerce')
-df['Attrition'] = df['Attrition'].astype(str).str.strip().str.lower().map({'yes': 1, 'no': 0})
+# Fix Attrition
+df['Attrition'] = df['Attrition'].astype(str).str.strip().str.lower()
+df['Attrition'] = df['Attrition'].replace({'yes': 1, 'no': 0, '1': 1, '0': 0})
+df['Attrition'] = pd.to_numeric(df['Attrition'], errors='coerce')
 
+# Fix Promotion column
+df['YearsSinceLastPromotion'] = pd.to_numeric(df['YearsSinceLastPromotion'], errors='coerce')
+
+# Remove bad rows
+df = df.dropna(subset=['Attrition', 'Department'])
+
+# Label for chart
+df['AttritionLabel'] = df['Attrition'].map({1: 'Yes', 0: 'No'})
 # Sidebar Filters
 st.sidebar.header("Filters")
 
